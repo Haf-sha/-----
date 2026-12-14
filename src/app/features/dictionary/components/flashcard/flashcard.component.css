@@ -1,0 +1,446 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.flashcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 32rem;
+  height: 100%;
+  padding: 1.4rem;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  color: #f3efe3;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(240, 192, 96, 0.24), transparent 38%),
+    radial-gradient(circle at 0% 100%, rgba(255, 139, 107, 0.14), transparent 45%),
+    linear-gradient(150deg, #1b3a5e 0%, #122842 55%, #0a1729 100%);
+  box-shadow: 0 24px 60px rgba(15, 33, 29, 0.22);
+}
+
+.flashcard__orb {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 239, 227, 0.1);
+  pointer-events: none;
+}
+
+.flashcard__orb--one {
+  top: -4.5rem;
+  left: -3rem;
+  width: 12rem;
+  height: 12rem;
+}
+
+.flashcard__orb--two {
+  top: -1.5rem;
+  left: 2rem;
+  width: 6rem;
+  height: 6rem;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.flashcard__header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.flashcard__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e8d8ad;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.flashcard__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.flashcard__speak,
+.flashcard__shuffle {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(243, 239, 227, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: #f3efe3;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    transform 180ms ease;
+}
+
+.flashcard__shuffle:hover,
+.flashcard__speak:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.flashcard__shuffle:hover {
+  transform: rotate(12deg);
+}
+
+.flashcard__progress {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.35rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(243, 239, 227, 0.12);
+  color: rgba(243, 239, 227, 0.58);
+  font-size: 0.7rem;
+}
+
+.flashcard__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #e8c98a;
+}
+
+.flashcard__status.is-saved {
+  color: #a9d0bd;
+}
+
+.flashcard__status-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.flashcard__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.5rem 0 1rem;
+}
+
+.flashcard__category {
+  align-self: flex-start;
+  padding: 0.24rem 0.55rem;
+  border: 1px solid rgba(232, 216, 173, 0.24);
+  border-radius: 999px;
+  color: #e8d8ad;
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.flashcard__term {
+  margin: 1.15rem 0 1.2rem;
+  color: #fffdf5;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.flashcard__reveal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 9.5rem;
+}
+
+.flashcard__content {
+  animation: reveal-in 240ms ease-out;
+}
+
+.flashcard__meaning {
+  margin: 0 0 0.9rem;
+  color: rgba(255, 253, 245, 0.86);
+  font-size: 0.88rem;
+  line-height: 2.05;
+}
+
+.flashcard__example {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-inline-start: 2px solid rgba(232, 216, 173, 0.5);
+  border-radius: 0.25rem 0.7rem 0.7rem 0.25rem;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 253, 245, 0.62);
+  font-size: 0.76rem;
+  line-height: 1.9;
+}
+
+.flashcard__hide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 253, 245, 0.55);
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.flashcard__hide:hover {
+  color: #fffdf5;
+}
+
+.flashcard__veil {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  margin-bottom: 1.1rem;
+  filter: blur(0.4px);
+}
+
+.flashcard__veil span {
+  display: block;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+}
+
+.flashcard__veil span:nth-child(1) {
+  width: 92%;
+}
+
+.flashcard__veil span:nth-child(2) {
+  width: 78%;
+}
+
+.flashcard__veil span:nth-child(3) {
+  width: 56%;
+}
+
+.flashcard__prompt {
+  margin: 0 0 0.9rem;
+  color: rgba(255, 253, 245, 0.48);
+  font-size: 0.75rem;
+}
+
+.flashcard__reveal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1rem;
+  border: 1px solid rgba(232, 216, 173, 0.4);
+  border-radius: 999px;
+  background: rgba(232, 216, 173, 0.1);
+  color: #f0dfb8;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.flashcard__reveal-btn:hover {
+  background: #e8d8ad;
+  color: #183830;
+}
+
+.flashcard__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(243, 239, 227, 0.12);
+}
+
+.flashcard__save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(232, 216, 173, 0.14);
+  color: #f0dfb8;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.flashcard__save:hover {
+  background: rgba(232, 216, 173, 0.24);
+}
+
+.flashcard__save.is-saved {
+  color: #a9d0bd;
+  background: rgba(169, 208, 189, 0.1);
+}
+
+.flashcard__save:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.flashcard__save--locked {
+  cursor: default;
+  color: #a9d0bd;
+  background: rgba(169, 208, 189, 0.1);
+}
+
+.flashcard__nav {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.flashcard__nav button {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid rgba(243, 239, 227, 0.16);
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(243, 239, 227, 0.68);
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.flashcard__nav button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fffdf5;
+}
+
+.flashcard__spinner {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.flashcard__meta {
+  position: relative;
+  z-index: 1;
+  margin: 0.6rem 0 0;
+  color: rgba(243, 239, 227, 0.34);
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.flashcard--empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.flashcard__empty-icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(243, 239, 227, 0.16);
+  border-radius: 1.2rem;
+  color: #e8d8ad;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.flashcard--empty h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.flashcard--empty p {
+  max-width: 16rem;
+  margin: 0;
+  color: rgba(243, 239, 227, 0.55);
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 520px) {
+  .flashcard {
+    min-height: 31rem;
+    padding: 1.3rem;
+    border-radius: 1.5rem;
+  }
+
+  .flashcard__eyebrow {
+    font-size: 0.8rem;
+  }
+
+  .flashcard__progress {
+    margin-top: 1.15rem;
+    font-size: 0.76rem;
+  }
+
+  .flashcard__term {
+    font-size: clamp(2.2rem, 11vw, 2.7rem);
+  }
+
+  .flashcard__meaning {
+    font-size: 0.95rem;
+  }
+
+  .flashcard__example {
+    font-size: 0.85rem;
+  }
+
+  .flashcard__prompt {
+    font-size: 0.82rem;
+  }
+
+  .flashcard__reveal-btn {
+    padding: 0.75rem 1.15rem;
+    font-size: 0.85rem;
+  }
+
+  .flashcard__save {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  .flashcard__nav button {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .flashcard__meta {
+    font-size: 0.68rem;
+  }
+}

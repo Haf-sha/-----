@@ -1,0 +1,37 @@
+@if (open()) {
+  <div class="dialog-backdrop" (click)="onBackdrop($event)">
+    <section
+      class="dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+    >
+      <div class="dialog__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+          <path
+            d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12M10 11v5m4-5v5"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <h2 id="confirm-title">{{ title() }}</h2>
+      <p id="confirm-message">{{ message() }}</p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" (click)="closed.emit()" [disabled]="busy()">
+          {{ settings.t('common.cancel') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn--danger"
+          (click)="confirmed.emit()"
+          [disabled]="busy()"
+        >
+          {{ busy() ? settings.t('confirm.deleting') : confirmLabel() }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

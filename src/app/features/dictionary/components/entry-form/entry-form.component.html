@@ -1,0 +1,207 @@
+@if (open()) {
+  <div class="sheet-backdrop" (click)="onBackdrop($event)">
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="entry-form-title">
+      <div class="sheet__header">
+        <div>
+          <span class="eyebrow">{{
+            settings.t(isEdit() ? 'form.eyebrowEdit' : 'form.eyebrowAdd')
+          }}</span>
+          <h2 id="entry-form-title">
+            {{ settings.t(isEdit() ? 'form.titleEdit' : 'form.titleAdd') }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="icon-button"
+          [attr.aria-label]="settings.t('form.close')"
+          (click)="closed.emit()"
+          [disabled]="saving()"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+            <path
+              d="m6 6 12 12M18 6 6 18"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <form class="entry-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="entry-form__body">
+          <div class="field">
+            <label for="term">
+              {{ settings.t('form.term') }} <span class="required" aria-hidden="true">*</span>
+            </label>
+            <input
+              #termInput
+              id="term"
+              type="text"
+              formControlName="term"
+              [placeholder]="settings.t('form.termPlaceholder')"
+              autocomplete="off"
+              maxlength="120"
+              [class.is-invalid]="isInvalid('term')"
+              [attr.aria-invalid]="isInvalid('term')"
+              aria-describedby="term-error"
+            />
+            @if (isInvalid('term')) {
+              <p class="field__error" id="term-error" role="alert">
+                @if (form.controls.term.hasError('required')) {
+                  {{ settings.t('form.errorTermRequired') }}
+                } @else {
+                  {{ settings.t('form.errorTermMax') }}
+                }
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <div class="field__label-row">
+              <label for="meaning">
+                {{ settings.t('form.meaning') }} <span class="required" aria-hidden="true">*</span>
+              </label>
+              <span class="counter">{{
+                settings.t('form.counter', {
+                  count: settings.formatNumber(form.controls.meaning.value.length),
+                  max: settings.formatNumber(2000),
+                })
+              }}</span>
+            </div>
+            <textarea
+              id="meaning"
+              rows="4"
+              formControlName="meaning"
+              [placeholder]="settings.t('form.meaningPlaceholder')"
+              maxlength="2000"
+              [class.is-invalid]="isInvalid('meaning')"
+              [attr.aria-invalid]="isInvalid('meaning')"
+              aria-describedby="meaning-error"
+            ></textarea>
+            @if (isInvalid('meaning')) {
+              <p class="field__error" id="meaning-error" role="alert">
+                @if (form.controls.meaning.hasError('required')) {
+                  {{ settings.t('form.errorMeaningRequired') }}
+                } @else {
+                  {{ settings.t('form.errorMeaningMax') }}
+                }
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <div class="field__label-row">
+              <label for="example">{{ settings.t('form.example') }}</label>
+              <span class="counter">{{
+                settings.t('form.counter', {
+                  count: settings.formatNumber(form.controls.example.value.length),
+                  max: settings.formatNumber(2000),
+                })
+              }}</span>
+            </div>
+            <textarea
+              id="example"
+              rows="3"
+              formControlName="example"
+              [placeholder]="settings.t('form.examplePlaceholder')"
+              maxlength="2000"
+            ></textarea>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="category">
+                {{ settings.t('form.category') }} <span class="required" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="category"
+                formControlName="category"
+                [class.is-invalid]="isInvalid('category')"
+                [attr.aria-invalid]="isInvalid('category')"
+                aria-describedby="category-error"
+              >
+                <option value="" disabled>{{ settings.t('form.categoryPlaceholder') }}</option>
+                @for (category of categorySuggestions(); track category) {
+                  <option [value]="category">{{ category }}</option>
+                }
+              </select>
+              @if (isInvalid('category')) {
+                <p class="field__error" id="category-error" role="alert">
+                  {{ settings.t('form.errorCategory') }}
+                </p>
+              }
+            </div>
+
+            <fieldset class="field status-field">
+              <legend>{{ settings.t('form.status') }}</legend>
+              <div class="status-options">
+                <label
+                  class="status-option"
+                  [class.is-active]="form.controls.status.value === 'review'"
+                >
+                  <input type="radio" formControlName="status" value="review" />
+                  <span
+                    class="status-option__dot status-option__dot--review"
+                    aria-hidden="true"
+                  ></span>
+                  <span>
+                    <strong>{{ settings.t('status.review') }}</strong>
+                    <small>{{ settings.t('form.statusReviewHint') }}</small>
+                  </span>
+                </label>
+                <label
+                  class="status-option"
+                  [class.is-active]="form.controls.status.value === 'saved'"
+                >
+                  <input type="radio" formControlName="status" value="saved" />
+                  <span
+                    class="status-option__dot status-option__dot--saved"
+                    aria-hidden="true"
+                  ></span>
+                  <span>
+                    <strong>{{ settings.t('status.saved') }}</strong>
+                    <small>{{ settings.t('form.statusSavedHint') }}</small>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="sheet__footer">
+          <p class="sheet__hint">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+              <path
+                d="M12 11v5m0-8.2v.2"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            {{ settings.t('form.requiredNote') }}
+          </p>
+          <div class="sheet__actions">
+            <button
+              type="button"
+              class="btn btn--ghost"
+              (click)="closed.emit()"
+              [disabled]="saving()"
+            >
+              {{ settings.t('common.cancel') }}
+            </button>
+            <button type="submit" class="btn btn--primary" [disabled]="saving()">
+              @if (saving()) {
+                <span class="spinner" aria-hidden="true"></span>
+                {{ settings.t('form.saving') }}
+              } @else {
+                {{ settings.t(isEdit() ? 'form.saveButton' : 'form.addButton') }}
+              }
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+}

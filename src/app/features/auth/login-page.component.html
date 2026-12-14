@@ -1,0 +1,448 @@
+<div
+  class="auth-page"
+  [class.is-register]="isRegister()"
+  [class.is-large-text]="settings.fontScale() > 1.12"
+>
+  <div class="auth-orb auth-orb--one" aria-hidden="true"></div>
+  <div class="auth-orb auth-orb--two" aria-hidden="true"></div>
+
+  <main class="auth-card">
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <button
+        type="button"
+        class="auth-settings"
+        [attr.aria-label]="settings.t('topbar.settings')"
+        (click)="openSettings()"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.6" />
+          <path
+            d="m19.4 13.3 1.1.9-1.5 2.6-1.4-.4c-.4.4-.8.7-1.3.9l-.3 1.5h-3l-.3-1.5c-.5-.2-.9-.5-1.3-.9l-1.4.4-1.5-2.6 1.1-.9a5 5 0 0 1 0-2.6l-1.1-.9 1.5-2.6 1.4.4c.4-.4.8-.7 1.3-.9l.3-1.5h3l.3 1.5c.5.2.9.5 1.3.9l1.4-.4 1.5 2.6-1.1.9a5 5 0 0 1 0 2.6Z"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <div class="auth-intro">
+        <span class="eyebrow">{{
+          settings.t(isRegister() ? 'auth.eyebrowRegister' : 'auth.eyebrowLogin')
+        }}</span>
+        <h1 id="auth-title">
+          {{ settings.t(isRegister() ? 'auth.titleRegister' : 'auth.titleLogin') }}
+        </h1>
+      </div>
+
+      <div class="auth-tabs" role="group" [attr.aria-label]="settings.t('auth.tabsAria')">
+        <button
+          type="button"
+          [class.is-active]="!isRegister()"
+          [attr.aria-pressed]="!isRegister()"
+          (click)="setMode('login')"
+        >
+          {{ settings.t('auth.tabsLogin') }}
+        </button>
+        <button
+          type="button"
+          [class.is-active]="isRegister()"
+          [attr.aria-pressed]="isRegister()"
+          (click)="setMode('register')"
+        >
+          {{ settings.t('auth.tabsRegister') }}
+        </button>
+      </div>
+
+      @if (dbError()) {
+        <div class="auth-alert auth-alert--database" role="alert">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+            <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.5" />
+            <path
+              d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+          </svg>
+          <span>
+            {{ settings.t('auth.dbError', { message: dbError() ?? '' }) }}
+            <button
+              type="button"
+              class="auth-alert__action"
+              (click)="retryDatabase()"
+              [disabled]="dbBusy()"
+            >
+              {{ settings.t(dbBusy() ? 'auth.retrying' : 'auth.retryDatabase') }}
+            </button>
+          </span>
+        </div>
+      }
+
+      @if (formError()) {
+        <div class="auth-alert" role="alert">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+            <path
+              d="M12 7.5v5.5m0 3.2v.3"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            />
+          </svg>
+          {{ formError() }}
+        </div>
+      }
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (isRegister()) {
+          <div class="auth-field">
+            <label for="name">{{ settings.t('auth.name') }}</label>
+            <div
+              class="input-shell"
+              [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6" />
+                <path
+                  d="M5.5 19c.7-3.1 3.2-4.7 6.5-4.7s5.8 1.6 6.5 4.7"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <input
+                id="name"
+                type="text"
+                formControlName="name"
+                [placeholder]="settings.t('auth.namePlaceholder')"
+                autocomplete="name"
+                maxlength="60"
+                [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid"
+              />
+            </div>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <p class="field-error">
+                @if (form.controls.name.hasError('required')) {
+                  {{ settings.t('auth.errorNameRequired') }}
+                } @else {
+                  {{ settings.t('auth.errorNameMin') }}
+                }
+              </p>
+            }
+          </div>
+        }
+
+        <div class="auth-field">
+          <label for="email">{{ settings.t('auth.email') }}</label>
+          <div
+            class="input-shell"
+            [class.is-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+              <rect
+                x="3.5"
+                y="5.5"
+                width="17"
+                height="13"
+                rx="2.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="m5 7 7 5.5L19 7"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="name@example.com"
+              autocomplete="email"
+              dir="ltr"
+              [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+            />
+          </div>
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="field-error">
+              @if (form.controls.email.hasError('required')) {
+                {{ settings.t('auth.errorEmailRequired') }}
+              } @else {
+                {{ settings.t('auth.errorEmailInvalid') }}
+              }
+            </p>
+          }
+        </div>
+
+        <div class="auth-field">
+          <div class="field-label-row">
+            <label for="password">{{ settings.t('auth.password') }}</label>
+            @if (isRegister()) {
+              <span class="field-hint">{{ settings.t('auth.passwordHint') }}</span>
+            }
+          </div>
+          <div
+            class="input-shell"
+            [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+              <rect
+                x="5"
+                y="10"
+                width="14"
+                height="10"
+                rx="2.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••"
+              [autocomplete]="isRegister() ? 'new-password' : 'current-password'"
+              dir="ltr"
+              [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+              (input)="onPasswordInput()"
+            />
+            <button
+              type="button"
+              class="visibility-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="
+                settings.t(showPassword() ? 'auth.hidePassword' : 'auth.showPassword')
+              "
+            >
+              @if (showPassword()) {
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 12s3.3-5 9-5 9 5 9 5-3.3 5-9 5-9-5-9-5Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 12s3.3-5 9-5 9 5 9 5-3.3 5-9 5-9-5-9-5Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <path
+                    d="m4 4 16 16"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              }
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="field-error">
+              @if (form.controls.password.hasError('required')) {
+                {{ settings.t('auth.errorPasswordRequired') }}
+              } @else {
+                {{ settings.t('auth.errorPasswordMin') }}
+              }
+            </p>
+          }
+        </div>
+
+        @if (isRegister()) {
+          <div class="auth-field">
+            <label for="confirm">{{ settings.t('auth.confirm') }}</label>
+            <div
+              class="input-shell"
+              [class.is-invalid]="
+                (form.controls.confirm.touched && form.controls.confirm.invalid) || mismatch()
+              "
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+                <rect
+                  x="5"
+                  y="10"
+                  width="14"
+                  height="10"
+                  rx="2.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="m9 15 2 2 4-4"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <input
+                id="confirm"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="confirm"
+                [placeholder]="settings.t('auth.confirmPlaceholder')"
+                autocomplete="new-password"
+                dir="ltr"
+                [attr.aria-invalid]="
+                  (form.controls.confirm.touched && form.controls.confirm.invalid) || mismatch()
+                "
+                (input)="onPasswordInput()"
+              />
+            </div>
+            @if (mismatch()) {
+              <p class="field-error">{{ settings.t('auth.errorMismatch') }}</p>
+            } @else if (form.controls.confirm.touched && form.controls.confirm.invalid) {
+              <p class="field-error">{{ settings.t('auth.errorConfirm') }}</p>
+            }
+          </div>
+        }
+
+        <button type="submit" class="auth-submit" [disabled]="submitting() || dbError() !== null">
+          @if (submitting()) {
+            <span class="auth-spinner" aria-hidden="true"></span>
+            {{ settings.t('auth.submitting') }}
+          } @else {
+            {{ settings.t(isRegister() ? 'auth.submitRegister' : 'auth.submitLogin') }}
+            <svg
+              class="mirror-ltr"
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M19 12H5m6-6-6 6 6 6"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          }
+        </button>
+      </form>
+
+      @if (!isRegister()) {
+        <div class="auth-divider">
+          <span>{{ settings.t('auth.demoDivider') }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="demo-button"
+          [disabled]="submitting() || dbError() !== null"
+          (click)="demoLogin()"
+        >
+          <span class="demo-button__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+              <path
+                d="M12 3.5 14.2 9l5.8.4-4.4 3.8 1.4 5.6-5-3-5 3 1.4-5.6L4 9.4 9.8 9 12 3.5Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>
+            <strong>{{ settings.t('auth.demoTitle') }}</strong>
+            <small dir="ltr">{{ demoEmail }} · {{ demoPassword }}</small>
+          </span>
+        </button>
+      }
+    </section>
+
+    <section class="auth-art" aria-labelledby="art-title">
+      <span class="art-kicker">
+        <span aria-hidden="true"></span>
+        {{ settings.t('auth.artKicker') }}
+      </span>
+      <h2 id="art-title">
+        {{ settings.t('auth.artTitle1') }}<br /><em>{{ settings.t('auth.artTitle2') }}</em>
+      </h2>
+
+      <div class="word-cloud" aria-hidden="true">
+        <span class="word-card word-card--one">
+          <small>لغة عربية</small>
+          <strong>سَمْت</strong>
+          <span class="word-card__dot"></span>
+        </span>
+        <span class="word-card word-card--two">
+          <small>إنجليزي</small>
+          <strong>Resilience</strong>
+          <span class="word-card__dot word-card__dot--saved"></span>
+        </span>
+        <span class="word-card word-card--three">
+          <small>تقني</small>
+          <strong>Debounce</strong>
+          <span class="word-card__dot"></span>
+        </span>
+        <span class="art-spark art-spark--one">✦</span>
+        <span class="art-spark art-spark--two">✧</span>
+      </div>
+
+      <div class="art-features">
+        <div>
+          <span class="art-features__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+              <circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.5" />
+              <path
+                d="M5.5 19c.7-3 3.2-4.6 6.5-4.6s5.8 1.6 6.5 4.6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span>{{ settings.t('auth.featureAccounts') }}</span>
+        </div>
+        <div>
+          <span class="art-features__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+              <path
+                d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l1.5 3H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>{{ settings.t('auth.featureCards') }}</span>
+        </div>
+        <div>
+          <span class="art-features__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+              <path
+                d="M7 4h10v16l-5-3-5 3V4Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>{{ settings.t('auth.featureOffline') }}</span>
+        </div>
+      </div>
+
+      <p class="art-foot">{{ settings.t('auth.artCredit') }}</p>
+    </section>
+  </main>
+</div>
+
+<app-settings-panel [open]="settingsOpen()" [centered]="true" (closed)="closeSettings()" />

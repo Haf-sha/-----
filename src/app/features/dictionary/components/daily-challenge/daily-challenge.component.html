@@ -1,0 +1,108 @@
+<section
+  class="challenge"
+  [class.is-complete]="activity.completed()"
+  [attr.aria-label]="settings.t('challenge.aria')"
+>
+  <div class="challenge__head">
+    <span class="challenge__eyebrow">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+        <path
+          d="M12 3.5 14.2 9l5.8.4-4.4 3.8 1.4 5.6-5-3-5 3 1.4-5.6L4 9.4 9.8 9 12 3.5Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ settings.t('challenge.title') }}
+    </span>
+    <span class="challenge__streak">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+        <path
+          d="M13.2 3.5c.5 2.2-.4 3.6-1.6 4.9-1.1 1.2-2.3 2.4-2.3 4.3 0 1.1.5 2.1 1.3 2.8-.1-1.2.4-2.2 1.4-3.2.8 1.8 2.9 3 4.8 2.2 1.4-.6 2.2-2 2.1-3.7 1.1 1.2 1.6 2.7 1.4 4.2-.4 3-3 5.5-6.5 5.5-3.8 0-6.6-2.8-6.6-6.4 0-4.6 4.4-6.4 6-10.6Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ settings.t('challenge.streak', { count: streakLabel() }) }}
+    </span>
+  </div>
+
+  <div class="challenge__body">
+    <div class="challenge__ring" [style.--progress]="activity.progress() + '%'">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="challenge__ring-track" cx="32" cy="32" r="26" />
+        <circle
+          class="challenge__ring-value"
+          cx="32"
+          cy="32"
+          r="26"
+          [attr.stroke-dasharray]="2 * 3.14159 * 26"
+          [attr.stroke-dashoffset]="dashOffset()"
+        />
+      </svg>
+      <span class="challenge__ring-label">
+        <strong>{{ countLabel() }}</strong>
+        <small>/{{ goalLabel() }}</small>
+      </span>
+    </div>
+
+    <div class="challenge__copy">
+      <strong>
+        {{
+          activity.completed()
+            ? settings.t('challenge.complete')
+            : settings.t('challenge.todayGoal', { goal: goalLabel() })
+        }}
+      </strong>
+      <span>{{
+        settings.t('challenge.reviewed', { count: countLabel(), goal: goalLabel() })
+      }}</span>
+    </div>
+  </div>
+
+  <button type="button" class="challenge__action" (click)="start.emit()">
+    @if (activity.completed()) {
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+        <path
+          d="m5 12 4.5 4.5L19 7"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ settings.t('challenge.keepGoing') }}
+    } @else {
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+        <path
+          d="M5 12h14m-6-6 6 6-6 6"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ settings.t('challenge.start') }}
+    }
+  </button>
+
+  <div class="challenge__due">
+    <div class="challenge__due-head">
+      <span>{{ settings.t('review.dueToday') }}</span>
+      <span class="challenge__due-count">{{ dueLabel() }}</span>
+    </div>
+    @if (dueEntries().length) {
+      <ul class="challenge__due-list">
+        @for (entry of dueEntries().slice(0, 4); track entry.id) {
+          <li>
+            <span class="challenge__due-term" dir="auto">{{ entry.term }}</span>
+            <small>{{ entry.category }}</small>
+          </li>
+        }
+      </ul>
+    } @else {
+      <span class="challenge__due-empty">{{ settings.t('review.none') }}</span>
+    }
+  </div>
+</section>

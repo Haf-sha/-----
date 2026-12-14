@@ -1,0 +1,132 @@
+<article class="entry-card" [class.is-busy]="busy()" [attr.data-tone]="categoryMeta().tone">
+  <div class="entry-card__top">
+    <span class="category-chip">
+      <span class="category-mark" aria-hidden="true">{{ categoryMeta().initial }}</span>
+      {{ entry().category }}
+    </span>
+    <span class="status-pill" [class.status-pill--saved]="isSaved()">
+      <span class="status-pill__dot" aria-hidden="true"></span>
+      {{ statusLabel() }}
+    </span>
+  </div>
+
+  <div class="entry-card__term-row">
+    <h3 class="entry-card__term" dir="auto">{{ entry().term }}</h3>
+    <button
+      type="button"
+      class="entry-card__speak"
+      [attr.aria-label]="settings.t('pronounce.aria')"
+      [title]="settings.t('pronounce.aria')"
+      (click)="speak()"
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+        <path
+          d="M11 5 6.8 8.5H3.5v7h3.3L11 19V5Z"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M15 9a4.5 4.5 0 0 1 0 6m3-8.5a8 8 0 0 1 0 11"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </div>
+  <p class="entry-card__meaning" dir="auto">{{ entry().meaning }}</p>
+
+  @if (entry().example) {
+    <blockquote class="entry-card__example">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+        <path
+          d="M7.5 6.5C5 8 4 10 4 12.5V17h5v-5H6.4c.1-1.4.8-2.4 2.1-3.2l-1-2.3Zm9 0C14 8 13 10 13 12.5V17h5v-5h-2.6c.1-1.4.8-2.4 2.1-3.2l-1-2.3Z"
+          fill="currentColor"
+        />
+      </svg>
+      <p dir="auto">{{ entry().example }}</p>
+    </blockquote>
+  }
+
+  <div class="entry-card__footer">
+    <span class="entry-card__date">
+      {{ settings.t('card.added', { date: dateLabel() }) }}
+      <span class="entry-card__id" aria-hidden="true">#{{ displayId() }}</span>
+    </span>
+
+    <div class="entry-card__actions">
+      @if (isSaved()) {
+        <span class="saved-locked" [attr.aria-label]="settings.t('status.saved')">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+            <path
+              d="m5 12 4.5 4.5L19 7"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {{ settings.t('status.saved') }}
+        </span>
+      } @else {
+        <button
+          type="button"
+          class="btn btn--tiny"
+          [disabled]="busy()"
+          (click)="markSaved.emit(entry())"
+          [attr.aria-label]="settings.t('card.toggleToSaved')"
+        >
+          @if (busy()) {
+            <span class="mini-spinner" aria-hidden="true"></span>
+          } @else {
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <path
+                d="M12 5v14m-7-7h14"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+          }
+          {{ settings.t('card.saveAction') }}
+        </button>
+      }
+
+      <button
+        type="button"
+        class="icon-action"
+        [title]="settings.t('card.edit')"
+        [attr.aria-label]="settings.t('card.edit')"
+        [disabled]="busy()"
+        (click)="edit.emit(entry())"
+      >
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+          <path
+            d="m14.5 5.5 4 4M5 19l1-4L16 5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L9 18l-4 1Z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="icon-action icon-action--danger"
+        [title]="settings.t('card.delete')"
+        [attr.aria-label]="settings.t('card.delete')"
+        [disabled]="busy()"
+        (click)="remove.emit(entry())"
+      >
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+          <path
+            d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</article>

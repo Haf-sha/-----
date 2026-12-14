@@ -1,0 +1,629 @@
+<div class="app-shell">
+  <!-- شريط علوي ثابت الهوية -->
+  <header class="topbar">
+    <a class="brand" href="/" [attr.aria-label]="settings.t('auth.homeAria')">
+      <span class="brand__mark" aria-hidden="true">
+        <img src="logoapp.png" alt="" />
+      </span>
+      <span class="brand__text">
+        <strong>{{ settings.t('app.name') }}</strong>
+        <small>{{ settings.t('app.tagline') }}</small>
+      </span>
+    </a>
+
+    <nav class="topbar__nav" [attr.aria-label]="settings.t('nav.aria')">
+      <button type="button" (click)="scrollToId('dictionary')">
+        {{ settings.t('nav.dictionary') }}
+      </button>
+      <button type="button" (click)="scrollToId('flashcard')">
+        {{ settings.t('nav.review') }}
+      </button>
+    </nav>
+
+    <div class="topbar__actions">
+      <button type="button" class="btn btn--primary topbar__add" (click)="openAdd()">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+          <path
+            d="M12 5v14m-7-7h14"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+        {{ settings.t('topbar.add') }}
+      </button>
+
+      <button
+        type="button"
+        class="settings-trigger"
+        [attr.aria-label]="settings.t('topbar.settings')"
+        (click)="openSettings()"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.6" />
+          <path
+            d="m19.4 13.3 1.1.9-1.5 2.6-1.4-.4c-.4.4-.8.7-1.3.9l-.3 1.5h-3l-.3-1.5c-.5-.2-.9-.5-1.3-.9l-1.4.4-1.5-2.6 1.1-.9a5 5 0 0 1 0-2.6l-1.1-.9 1.5-2.6 1.4.4c.4-.4.8-.7 1.3-.9l.3-1.5h3l.3 1.5c.5.2.9.5 1.3.9l1.4-.4 1.5 2.6-1.1.9a5 5 0 0 1 0 2.6Z"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <details #accountMenu class="account-menu">
+        <summary class="account-trigger" [attr.aria-label]="settings.t('account.open')">
+          <span class="account-avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="account-trigger__text">
+            <strong>{{ firstName() }}</strong>
+            <small>{{ settings.t('account.myAccount') }}</small>
+          </span>
+          <svg
+            class="account-trigger__chevron"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m7 10 5 5 5-5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </summary>
+
+        <div class="account-popover">
+          <div class="account-popover__head">
+            <span class="account-avatar account-avatar--large" aria-hidden="true">{{
+              initials()
+            }}</span>
+            <div>
+              <strong>{{ currentUser()?.name }}</strong>
+              <small dir="ltr">{{ currentUser()?.email }}</small>
+            </div>
+          </div>
+          <p class="account-popover__since">
+            {{ settings.t('account.memberSince', { date: memberSince() }) }}
+          </p>
+          <div class="account-popover__note">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+              <path
+                d="M12 3 5 6v5.5c0 4.2 2.8 7.4 7 9.5 4.2-2.1 7-5.3 7-9.5V6l-7-3Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m9.5 12 1.8 1.8 3.5-3.6"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            {{ settings.t('account.private') }}
+          </div>
+          <div class="account-export">
+            <span class="account-export__label">{{ settings.t('account.export') }}</span>
+            <div class="account-export__actions" [class.account-export__actions--single]="isNative">
+              @if (!isNative) {
+                <button type="button" (click)="printDictionary()">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+                    <path
+                      d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7v-6Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  {{ settings.t('account.pdf') }}
+                </button>
+              }
+
+              <button type="button" (click)="exportCsv()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                {{ settings.t('account.excel') }}
+              </button>
+            </div>
+          </div>
+          <button type="button" class="account-logout" (click)="logout()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+              <path
+                d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7m3-4 4-4-4-4m4 4H9"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            {{ settings.t('account.logout') }}
+          </button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main>
+    <!-- منطقة الترحيب والملخص -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <span class="eyebrow eyebrow--pill">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          {{ settings.t('hero.eyebrow', { name: firstName() }) }}
+        </span>
+        <h1 id="hero-title">
+          {{ settings.t('hero.title1') }}<br />
+          <span>{{ settings.t('hero.title2') }}</span>
+        </h1>
+        <div class="hero__actions">
+          <button type="button" class="btn btn--primary btn--lg" (click)="openAdd()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <path
+                d="M12 5v14m-7-7h14"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+            {{ settings.t('hero.addTerm') }}
+          </button>
+          <button type="button" class="btn btn--link" (click)="scrollToFlashcard()">
+            {{ settings.t('hero.tryFlashcard') }}
+            <svg
+              class="mirror-ltr"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M19 12H5m6-6-6 6 6 6"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero__stats">
+        <div class="hero__stats-head">
+          <span>{{ settings.t('hero.statsTitle') }}</span>
+          <span class="hero__badge">{{
+            settings.t('hero.savedPercent', { percent: settings.formatNumber(savedPercent()) })
+          }}</span>
+        </div>
+        <div class="hero__number">
+          <strong>{{ settings.formatNumber(totalCount()) }}</strong>
+          <span>{{ settings.t('hero.wordsUnit') }}</span>
+        </div>
+        <div
+          class="progress"
+          role="progressbar"
+          [attr.aria-label]="settings.t('hero.progressAria')"
+          [attr.aria-valuenow]="savedPercent()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <span [style.width.%]="savedPercent()"></span>
+        </div>
+        <div class="hero__legend">
+          <div>
+            <span class="legend-dot legend-dot--review" aria-hidden="true"></span>
+            <span>{{ settings.t('status.review') }}</span>
+            <strong>{{ settings.formatNumber(store.stats().review) }}</strong>
+          </div>
+          <div>
+            <span class="legend-dot legend-dot--saved" aria-hidden="true"></span>
+            <span>{{ settings.t('status.saved') }}</span>
+            <strong>{{ settings.formatNumber(store.stats().saved) }}</strong>
+          </div>
+        </div>
+        <p class="hero__quote">{{ settings.t('hero.quote') }}</p>
+      </div>
+    </section>
+
+    <!-- القاموس: بحث وتصفية وبطاقات -->
+    <section class="dictionary-section" id="dictionary" aria-labelledby="dictionary-title">
+      <header class="section-heading">
+        <div>
+          <span class="eyebrow">{{ settings.t('dict.eyebrow') }}</span>
+          <h2 id="dictionary-title">{{ settings.t('dict.title') }}</h2>
+        </div>
+        <span class="result-badge">
+          <span aria-hidden="true"></span>
+          {{ settings.t('dict.resultCount', { count: settings.formatNumber(resultCount()) }) }}
+        </span>
+      </header>
+
+      <div class="toolbar">
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7" />
+            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <input
+            #searchInput
+            type="search"
+            [value]="searchTerm()"
+            (input)="onSearch($event)"
+            [placeholder]="settings.t('search.placeholder')"
+            [attr.aria-label]="settings.t('search.aria')"
+            autocomplete="off"
+          />
+          @if (searchTerm()) {
+            <button
+              type="button"
+              class="search-field__clear"
+              [attr.aria-label]="settings.t('search.clear')"
+              (click)="clearSearch()"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+                <path
+                  d="m7 7 10 10M17 7 7 17"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          } @else {
+            <kbd>⌘ K</kbd>
+          }
+        </label>
+
+        <div class="status-tabs" role="group" [attr.aria-label]="settings.t('filters.aria')">
+          @for (tab of statusTabs(); track tab.value) {
+            <button
+              type="button"
+              [class.is-active]="statusFilter() === tab.value"
+              [attr.aria-pressed]="statusFilter() === tab.value"
+              (click)="setStatusFilter(tab.value)"
+            >
+              {{ tab.label }}
+              <span>{{ settings.formatNumber(tab.count) }}</span>
+            </button>
+          }
+        </div>
+
+        <label class="category-filter">
+          <span class="visually-hidden">{{ settings.t('filters.categoryAria') }}</span>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+            <path
+              d="M4 6h16M7 12h10m-7 6h4"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+          <select [value]="categoryFilter()" (change)="onCategoryChange($event)">
+            <option value="all">{{ settings.t('filters.allCategories') }}</option>
+            @for (category of categoriesWithCounts(); track category.name) {
+              <option [value]="category.name">
+                {{ category.name }} ({{ settings.formatNumber(category.count) }})
+              </option>
+            }
+          </select>
+          <svg
+            class="chevron"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m7 10 5 5 5-5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </label>
+      </div>
+
+      <div class="results-meta">
+        <p>
+          @if (isFiltering()) {
+            {{ settings.t('results.search') }}
+            <span>{{
+              settings.t('results.of', {
+                shown: settings.formatNumber(resultCount()),
+                total: settings.formatNumber(totalCount()),
+              })
+            }}</span>
+          } @else {
+            {{ settings.t('results.latest') }}
+            <span>{{
+              settings.t('results.count', { count: settings.formatNumber(totalCount()) })
+            }}</span>
+          }
+        </p>
+        @if (isFiltering()) {
+          <button type="button" class="text-button" (click)="clearFilters()">
+            {{ settings.t('results.clear') }}
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <path
+                d="m7 7 10 10M17 7 7 17"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        }
+      </div>
+
+      <!-- حالات التحميل والخطأ والمحتوى -->
+      @if (store.loading()) {
+        <div class="workspace" aria-busy="true" [attr.aria-label]="settings.t('state.loadingAria')">
+          <div class="cards-grid">
+            @for (item of [1, 2, 3, 4]; track item) {
+              <div class="skeleton-card">
+                <span class="skeleton skeleton--chip"></span>
+                <span class="skeleton skeleton--title"></span>
+                <span class="skeleton skeleton--line"></span>
+                <span class="skeleton skeleton--line"></span>
+                <span class="skeleton skeleton--line skeleton--short"></span>
+                <span class="skeleton skeleton--footer"></span>
+              </div>
+            }
+          </div>
+          <div class="sidebar">
+            <div class="skeleton-flashcard"></div>
+          </div>
+        </div>
+      } @else if (store.loadError()) {
+        <div class="state-panel state-panel--error" role="alert">
+          <div class="state-panel__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+              <path
+                d="M12 7.5v5.5m0 3.2v.3"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <h3>{{ settings.t('state.loadErrorTitle') }}</h3>
+          <p>{{ store.loadError() }}</p>
+          <button type="button" class="btn btn--primary" (click)="store.load(true)">
+            {{ settings.t('common.retry') }}
+          </button>
+        </div>
+      } @else {
+        <div class="workspace">
+          <div class="cards-area">
+            @if (totalCount() === 0) {
+              <div class="state-panel">
+                <div class="state-panel__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+                    <path
+                      d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l1.5 3H18a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M12 11v5m-2.5-2.5h5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <h3>{{ settings.t('state.emptyTitle', { name: firstName() }) }}</h3>
+                <p>{{ settings.t('state.emptyText') }}</p>
+                <button type="button" class="btn btn--primary" (click)="openAdd()">
+                  {{ settings.t('state.emptyAction') }}
+                </button>
+              </div>
+            } @else if (filteredEntries().length === 0) {
+              <div class="state-panel">
+                <div class="state-panel__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+                    <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6" />
+                    <path
+                      d="m16 16 4 4M8.5 11h5"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <h3>{{ settings.t('state.noResultsTitle') }}</h3>
+                <p>{{ settings.t('state.noResultsText') }}</p>
+                <button type="button" class="btn btn--ghost" (click)="clearFilters()">
+                  {{ settings.t('state.clearFilters') }}
+                </button>
+              </div>
+            } @else {
+              <div class="cards-grid">
+                @for (entry of filteredEntries(); track entry.id) {
+                  <app-entry-card
+                    [entry]="entry"
+                    [busy]="store.busyId() === entry.id"
+                    (edit)="openEdit($event)"
+                    (remove)="openDelete($event)"
+                    (markSaved)="markAsSaved($event)"
+                  />
+                }
+              </div>
+            }
+          </div>
+
+          <div class="sidebar" id="flashcard">
+            <div class="sidebar__inner">
+              <app-daily-challenge
+                [dueEntries]="dueEntries()"
+                [dueCount]="dueCount()"
+                (start)="startDailyReview()"
+              />
+
+              <app-flashcard
+                [entries]="filteredEntries()"
+                [busyId]="store.busyId()"
+                (markSaved)="markAsSaved($event)"
+                (reviewed)="onCardReviewed($event)"
+              />
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>{{ settings.t('footer.built') }}</p>
+    <span class="db-status">
+      <span class="db-status__dot" aria-hidden="true"></span>
+      {{ settings.t('footer.local') }}
+    </span>
+  </footer>
+
+  <button type="button" class="fab" [attr.aria-label]="settings.t('fab.add')" (click)="openAdd()">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <section class="print-report" aria-hidden="true">
+    <header class="print-report__head">
+      <div>
+        <h1>{{ settings.t('export.title') }}</h1>
+        <p>
+          {{ currentUser()?.name }} · <span dir="ltr">{{ currentUser()?.email }}</span>
+        </p>
+      </div>
+      <span>{{ settings.t('export.count', { count: store.entries().length }) }}</span>
+    </header>
+    <p class="print-report__meta">
+      {{ settings.t('export.generated', { date: printDate() }) }}
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ settings.t('form.term') }}</th>
+          <th>{{ settings.t('form.meaning') }}</th>
+          <th>{{ settings.t('form.example') }}</th>
+          <th>{{ settings.t('form.category') }}</th>
+          <th>{{ settings.t('form.status') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of store.entries(); track entry.id; let i = $index) {
+          <tr>
+            <td>{{ settings.formatNumber(i + 1) }}</td>
+            <td dir="auto">{{ entry.term }}</td>
+            <td dir="auto">{{ entry.meaning }}</td>
+            <td dir="auto">{{ entry.example }}</td>
+            <td>{{ entry.category }}</td>
+            <td>{{ settings.statusLabel(entry.status) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- نافذة الإضافة/التعديل -->
+<app-entry-form
+  [open]="formOpen()"
+  [entry]="editing()"
+  [saving]="store.saving()"
+  [categorySuggestions]="categoryOptions()"
+  (save)="onSave($event)"
+  (closed)="closeForm()"
+/>
+
+<!-- تأكيد الحذف -->
+<app-confirm-dialog
+  [open]="entryToDelete() !== null"
+  [title]="settings.t('confirm.deleteTitle')"
+  [message]="settings.t('confirm.deleteMessage', { term: entryToDelete()?.term ?? '' })"
+  [confirmLabel]="settings.t('confirm.deleteButton')"
+  [busy]="deleteBusy()"
+  (confirmed)="confirmDelete()"
+  (closed)="closeDelete()"
+/>
+
+<!-- لوحة الإعدادات -->
+<app-settings-panel [open]="settingsOpen()" (closed)="closeSettings()" />
+
+<!-- تنبيهات قصيرة -->
+@if (toast(); as item) {
+  <div
+    class="toast"
+    [class.toast--error]="item.type === 'error'"
+    [class.toast--info]="item.type === 'info'"
+    role="status"
+  >
+    <span class="toast__icon" aria-hidden="true">
+      @if (item.type === 'error') {
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+          <path
+            d="M12 7.5v5.5m0 3.2v.3"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      } @else if (item.type === 'info') {
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+          <path
+            d="M12 11v5m0-8.2v.2"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+          <path
+            d="m8 12 2.7 2.7L16 9.5"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      }
+    </span>
+    <span class="toast__message">{{ item.message }}</span>
+    <button
+      type="button"
+      class="toast__close"
+      [attr.aria-label]="settings.t('common.close')"
+      (click)="dismissToast()"
+    >
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+        <path
+          d="m7 7 10 10M17 7 7 17"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </div>
+}

@@ -1,0 +1,450 @@
+:host {
+  display: contents;
+}
+
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: rgba(8, 19, 16, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.settings-panel {
+  width: min(100%, 34rem);
+  max-height: calc(100dvh - 2.5rem);
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 1.6rem;
+  background: var(--surface);
+  box-shadow: 0 32px 80px rgba(8, 19, 16, 0.34);
+  scrollbar-width: thin;
+}
+
+.settings-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--surface);
+}
+
+.settings-head__copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.settings-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  color: var(--primary-fg);
+  background: var(--primary-bg);
+}
+
+.settings-head h2 {
+  margin: 0;
+  font-size: 1.18rem;
+  color: var(--ink);
+}
+
+.settings-head p {
+  margin: 0.18rem 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.7;
+}
+
+.settings-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.settings-close:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.settings-section {
+  margin-top: 1.2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.settings-section__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.settings-section h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.settings-section p {
+  margin: 0.18rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.7;
+}
+
+.settings-section__icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.6rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.theme-option {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
+  background: var(--field);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.theme-option:hover {
+  transform: translateY(-1px);
+}
+
+.theme-option.is-active {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.theme-preview {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0.55rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(22, 51, 45, 0.08);
+}
+
+.theme-preview span {
+  display: block;
+  height: 0.38rem;
+  border-radius: 999px;
+}
+
+.theme-preview span:nth-child(1) {
+  width: 72%;
+}
+
+.theme-preview span:nth-child(2) {
+  width: 92%;
+}
+
+.theme-preview span:nth-child(3) {
+  width: 54%;
+}
+
+.theme-preview--light {
+  background: #fffdf8;
+}
+
+.theme-preview--light span {
+  background: #d7ded6;
+}
+
+.theme-preview--light span:first-child {
+  background: #e5b54c;
+}
+
+.theme-preview--dark {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: #0f1b2b;
+}
+
+.theme-preview--dark span {
+  background: #23405e;
+}
+
+.theme-preview--dark span:first-child {
+  background: #e5b54c;
+}
+
+.theme-option__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline: 0.15rem;
+}
+
+.theme-option__label strong {
+  color: var(--ink);
+  font-size: 0.76rem;
+}
+
+.theme-option__label small {
+  color: var(--gold);
+  font-size: 0.9rem;
+}
+
+.option-check {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  color: var(--primary-fg);
+  background: var(--primary-bg);
+}
+
+.settings-section__icon--text {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+
+.text-size-options,
+.goal-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.text-size-option__preview {
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.text-size-option strong {
+  font-size: 0.74rem;
+}
+
+.goal-option strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.goal-option > span:not(.option-check) {
+  color: var(--ink-soft);
+  font-size: 0.65rem;
+}
+
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.language-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.85rem;
+  background: var(--field);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.language-option:hover {
+  background: var(--surface-2);
+}
+
+.language-option.is-active {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.language-option__short {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 0.55rem;
+  color: var(--ink);
+  background: var(--sage-soft);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.language-option strong {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.language-option .option-check {
+  top: 0.35rem;
+  inset-inline-end: 0.35rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (max-width: 540px) {
+  .settings-backdrop {
+    padding: 0;
+    place-items: end stretch;
+  }
+
+  .settings-panel {
+    width: 100%;
+    max-height: 82dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .settings-panel::before {
+    content: '';
+    display: block;
+    width: 2.75rem;
+    height: 0.28rem;
+    margin: 0 auto 0.55rem;
+    border-radius: 999px;
+    background: var(--line-strong);
+  }
+
+  .settings-backdrop.is-centered {
+    padding: 1rem;
+    place-items: center;
+  }
+
+  .settings-backdrop.is-centered .settings-panel {
+    width: 100%;
+    max-height: calc(100dvh - 2rem);
+    border-radius: 1.6rem;
+    padding: 1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .settings-backdrop.is-centered .settings-panel::before {
+    display: none;
+  }
+
+  .settings-backdrop.is-centered.is-large-text .settings-panel {
+    padding: 0.65rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .settings-backdrop.is-centered.is-large-text .settings-section {
+    margin-top: 0.75rem;
+    padding-top: 0.35rem;
+  }
+
+  .settings-backdrop.is-centered.is-large-text .settings-section__head {
+    margin-bottom: 0.35rem;
+  }
+
+  .settings-section {
+    margin-top: 1.1rem;
+    padding-top: 0.5rem;
+  }
+
+  .settings-section__head {
+    margin-bottom: 0.5rem;
+  }
+
+  .theme-option {
+    padding: 0.45rem;
+  }
+
+  .theme-preview {
+    gap: 0.22rem;
+    padding: 0.45rem;
+  }
+
+  .settings-head__copy {
+    gap: 0.55rem;
+  }
+
+  .settings-head h2 {
+    font-size: 1.3rem;
+  }
+
+  .settings-head p {
+    font-size: 0.68rem;
+  }
+
+  .settings-section h3 {
+    font-size: 0.92rem;
+  }
+
+  .settings-section p {
+    font-size: 0.76rem;
+  }
+
+  .theme-option__label strong {
+    font-size: 0.84rem;
+  }
+
+  .language-option {
+    padding: 0.65rem 0.4rem;
+  }
+
+  .text-size-option__preview {
+    min-height: 1.8rem;
+  }
+
+  .goal-option strong {
+    font-size: 1.7rem;
+  }
+
+  .language-option strong {
+    font-size: 0.82rem;
+  }
+
+  .language-option__short {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.65rem;
+  }
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>معجمي — قاموس الكلمات والمصطلحات الشخصي</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="معجمي: قاموس شخصي محلي بالكامل يعمل دون إنترنت، بحساب خاص لكل مستخدم وSQLite داخل المتصفح."
+    />
+    <meta name="theme-color" content="#13263f" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <style>
+      .boot-screen {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 1.1rem;
+        color: #f3efe3;
+        background:
+          radial-gradient(circle at 80% 10%, rgba(229, 181, 76, 0.26), transparent 40%), #13263f;
+        font-family: 'IBM Plex Sans Arabic', 'SF Arabic', 'Segoe UI', Tahoma, sans-serif;
+      }
+      .boot-mark {
+        display: grid;
+        place-items: center;
+        width: 3.2rem;
+        height: 3.2rem;
+        overflow: hidden;
+        border-radius: 1.2rem;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.24);
+        animation: boot-pulse 1.5s ease-in-out infinite;
+      }
+      .boot-mark img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .boot-screen p {
+        margin: 0;
+        color: rgba(243, 239, 227, 0.65);
+        font-size: 0.82rem;
+      }
+      .boot-text {
+        display: none;
+      }
+      html[lang='ar'] .boot-text--ar,
+      html[lang='en'] .boot-text--en,
+      html[lang='fr'] .boot-text--fr {
+        display: inline;
+      }
+      @keyframes boot-pulse {
+        50% {
+          transform: translateY(-3px);
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-mark {
+          animation: none;
+        }
+      }
+
+      body {
+        padding-top: env(safe-area-inset-top);
+      }
+    </style>
+    <script>
+      // نطبّق المظهر واللغة قبل تحميل Angular لمنع وميض الشاشة.
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('mojami.settings.v1') || '{}');
+          var lang = saved.language === 'en' || saved.language === 'fr' ? saved.language : 'ar';
+          var theme = saved.theme === 'dark' ? 'dark' : 'light';
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+          var fontScale =
+            [1, 1.12, 1.25].indexOf(Number(saved.fontScale)) >= 0 ? Number(saved.fontScale) : 1;
+          document.documentElement.style.fontSize = 16 * fontScale + 'px';
+        } catch (error) {
+          // نستخدم العربية والوضع الفاتح افتراضيًا.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root>
+      <div class="boot-screen" role="status" aria-live="polite">
+        <span class="boot-mark" aria-hidden="true">
+          <img src="logoapp.png" alt="" />
+        </span>
+        <p>
+          <span class="boot-text boot-text--ar">يُفتح معجمك…</span>
+          <span class="boot-text boot-text--en">Opening your dictionary…</span>
+          <span class="boot-text boot-text--fr">Ouverture de votre dictionnaire…</span>
+        </p>
+      </div>
+    </app-root>
+  </body>
+</html>
